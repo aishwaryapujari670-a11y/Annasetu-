@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AnnaSetu | Smart Food Surplus Sharing</title>
+<style>
+:root {
+  --green: #176b45; --green-dark: #104d33; --mint: #eaf6ef; --cream: #fffaf0;
+  --ink: #203129; --muted: #68776e; --line: #dce8df; --orange: #e89a35;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--ink);
+  background: linear-gradient(135deg, #f4fbf6, #fffaf0); min-height: 100vh; }
+
+/* ================= AUTH PAGE ================= */
+#authPage header { background: var(--green); color: white; padding: 18px 7%;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { font-size: 25px; font-weight: 800; letter-spacing: .3px; }
+.brand span { color: #ffd58c; }
+#authPage header p { margin: 5px 0 0; font-size: 13px; opacity: .9; }
+nav { display: flex; gap: 9px; }
+nav button { border: 1px solid rgba(255,255,255,.6); background: transparent; color: white;
+  padding: 10px 17px; border-radius: 22px; cursor: pointer; font-weight: 700; }
+nav button.active, nav button:hover { background: white; color: var(--green); }
+#authPage main { width: min(1000px, 92%); margin: 38px auto; display: grid;
+  grid-template-columns: .9fr 1.1fr; gap: 25px; align-items: stretch; }
+.intro { background: var(--green); color: white; border-radius: 22px; padding: 32px;
+  display: flex; flex-direction: column; justify-content: center; min-height: 500px; }
+.intro .leaf { font-size: 43px; }
+.intro h1 { font-size: clamp(30px, 4vw, 43px); line-height: 1.1; margin: 16px 0 12px; }
+.intro p { line-height: 1.65; color: #e3f2e8; }
+.pill { display: inline-block; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+  border-radius: 30px; padding: 8px 12px; margin: 7px 5px 0 0; font-size: 12px; }
+.auth-panel { background: white; border: 1px solid var(--line);
+  box-shadow: 0 14px 35px rgba(28,73,48,.08); border-radius: 22px; padding: 28px; }
+.auth-panel h2 { margin: 0 0 7px; color: var(--green-dark); font-size: 27px; }
+.sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; line-height: 1.5; }
+.role-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 18px; }
+.role { border: 1px solid var(--line); background: white; border-radius: 12px; padding: 12px 6px;
+  cursor: pointer; color: var(--ink); font-weight: 700; font-size: 13px; }
+.role.active { border: 2px solid var(--green); background: var(--mint); color: var(--green-dark); }
+.role small { display: block; font-weight: 400; margin-top: 5px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.field { margin-bottom: 13px; }
+.field.full { grid-column: 1 / -1; }
+#authPage label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+#authPage input, #authPage select, #authPage textarea { width: 100%; border: 1px solid #cbdacf;
+  border-radius: 10px; padding: 12px; font: inherit; font-size: 14px; background: #fff; outline: none; }
+#authPage input:focus, #authPage select:focus, #authPage textarea:focus {
+  border-color: var(--green); box-shadow: 0 0 0 3px rgba(23,107,69,.1); }
+#authPage textarea { min-height: 75px; resize: vertical; }
+.hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.primary { width: 100%; border: 0; border-radius: 11px; padding: 14px; color: white;
+  background: var(--green); font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px; }
+.primary:hover { background: var(--green-dark); }
+.switch { text-align: center; color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.switch a { color: var(--green); font-weight: 700; cursor: pointer; }
+.notice { background: #fff7e8; border: 1px solid #f2d9ad; color: #79551d; padding: 10px 12px;
+  border-radius: 10px; font-size: 12px; line-height: 1.5; margin: 0 0 16px; }
+.message { display: none; padding: 11px 13px; border-radius: 10px; margin: 0 0 15px; font-size: 13px; line-height: 1.5; }
+.message.success { display: block; background: #eaf7ed; color: #176b45; border: 1px solid #b9dfc3; }
+.message.error { display: block; background: #fff0ef; color: #a12e25; border: 1px solid #f0c2be; }
+.guest-box { background: var(--cream); border: 1px dashed #e4bd79; padding: 15px; border-radius: 12px; margin-top: 15px; }
+.guest-box p { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 5px 0 10px; }
+.guest-btn { background: #fff; border: 1px solid var(--orange); color: #8a5817; border-radius: 9px;
+  padding: 10px 14px; font-weight: 700; cursor: pointer; }
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 15px 25px; }
+
+/* ================= DASHBOARD PAGE ================= */
+#appPage { display: none; background: #f2f7f1; min-height: 100vh; }
+#appPage header { background: #176b3a; color: white; padding: 18px 7%; display: flex;
+  justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+#appPage header h1 { margin: 0; font-size: 24px; }
+#appPage header p { margin: 4px 0 0; font-size: 13px; opacity: .9; }
+.userbox { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.userbox .who { text-align: right; font-size: 13px; line-height: 1.4; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #ffd58c; color: #5b3d0c; }
+.badge.verified { background: #c8f0d4; color: #0f4d2a; }
+.logout-btn { background: white; color: #176b3a; border: 0; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.container { max-width: 950px; margin: 25px auto; padding: 15px; }
+.dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stat, .panel, .food-card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px #00000012; }
+.stat { text-align: center; }
+.stat h2 { color: #176b3a; }
+.panel { margin-top: 20px; }
+#appPage input, #appPage select { width: 100%; padding: 11px; margin: 7px 0 13px; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+#appPage .btn { background: #176b3a; color: white; border: none; padding: 11px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+#appPage .btn:hover { background: #10532c; }
+.food-card { margin: 12px 0; border: 1px solid #e3ede6; box-shadow: none; }
+.food-card h3 { color: #176b3a; margin-top: 0; }
+.status { color: #176b3a; font-weight: bold; }
+.locked { background: #fff7e8; border: 1px solid #f2d9ad; color: #79551d; padding: 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+.pending-bar { background: #fff7e8; border: 1px solid #f2d9ad; color: #79551d; padding: 14px; border-radius: 10px; margin-bottom: 18px; font-size: 14px; line-height: 1.5; }
+.pending-bar button { margin-top: 8px; }
+.hidden { display: none !important; }
+
+@media (max-width: 760px) {
+  #authPage main { grid-template-columns: 1fr; margin: 20px auto; }
+  .intro { min-height: auto; padding: 25px; }
+  .auth-panel { padding: 22px; }
+}
+@media (max-width: 600px) { .dashboard { grid-template-columns: 1fr; } #appPage header { padding: 16px 5%; } .userbox .who { text-align: left; } }
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr; gap: 0; }
+  .field.full { grid-column: auto; }
+  #authPage header { padding: 16px 5%; }
+  nav button { padding: 9px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1: REGISTER / LOGIN ================= -->
+<div id="authPage">
+  <header>
+    <div>
+      <div class="brand">Anna<span>Setu</span> 🍃</div>
+      <p>Rescue surplus food. Recover kitchen waste. Create community value.</p>
+    </div>
+    <nav>
+      <button id="navRegister" class="active" type="button" onclick="showMode('register')">Register</button>
+      <button id="navLogin" type="button" onclick="showMode('login')">Login</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="leaf">🥗</div>
+      <h1>Good food deserves a good destination.</h1>
+      <p>AnnaSetu connects hotels, restaurants, messes and caterers with verified NGOs and care homes. Kitchen scraps can also be directed to compost partners.</p>
+      <div>
+        <span class="pill">🍲 Food donation</span>
+        <span class="pill">♻️ Waste to compost</span>
+        <span class="pill">🤝 Community support</span>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <h2 id="formTitle">Create your account</h2>
+      <p class="sub" id="formSubtitle">Join AnnaSetu as a food donor, receiver, or guest.</p>
+      <div id="message" class="message" role="status"></div>
+
+      <div id="registerView">
+        <div class="role-row" aria-label="Choose account type">
+          <button class="role active" type="button" data-role="donor" onclick="selectRole('donor')">🍽️ Donor<small>Hotel / mess</small></button>
+          <button class="role" type="button" data-role="receiver" onclick="selectRole('receiver')">🏠 Receiver<small>NGO / care home</small></button>
+          <button class="role" type="button" data-role="guest" onclick="selectRole('guest')">👤 Guest<small>Explore platform</small></button>
+        </div>
+
+        <form id="registerForm">
+          <div class="grid">
+            <div class="field">
+              <label for="regName" id="nameLabel">Organisation / Contact name *</label>
+              <input id="regName" required maxlength="80" placeholder="Enter name" />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email address *</label>
+              <input id="regEmail" type="email" required maxlength="120" placeholder="name@example.com" />
+            </div>
+            <div class="field">
+              <label for="regPhone">Mobile number *</label>
+              <input id="regPhone" type="tel" required pattern="[0-9+() \-]{10,16}" placeholder="10-digit mobile number" />
+            </div>
+            <div class="field">
+              <label for="regPassword">Create password *</label>
+              <input id="regPassword" type="password" required minlength="6" placeholder="At least 6 characters" />
+            </div>
+            <div class="field full" id="orgTypeField">
+              <label for="orgType" id="orgTypeLabel">Organisation type *</label>
+              <select id="orgType" required>
+                <option value="">Select type</option>
+                <option>Hotel</option><option>Restaurant</option><option>Hostel mess</option>
+                <option>Canteen</option><option>Caterer / Function hall</option><option>Other food provider</option>
+              </select>
+            </div>
+            <div class="field full" id="regNumberField" style="display:none">
+              <label for="regNumber">NGO / organisation registration number</label>
+              <input id="regNumber" placeholder="Enter registration number (if available)" />
+              <p class="hint">Your details may be checked by the AnnaSetu admin before activation.</p>
+            </div>
+            <div class="field full" id="addressField">
+              <label for="regAddress">Address / Area *</label>
+              <textarea id="regAddress" required placeholder="Area, town/city, district"></textarea>
+            </div>
+          </div>
+          <div class="notice" id="roleNotice">Donor accounts are subject to admin verification before posting food donations.</div>
+          <button class="primary" type="submit">Create Account</button>
+        </form>
+        <p class="switch">Already registered? <a onclick="showMode('login')">Login</a></p>
+      </div>
+
+      <div id="loginView" style="display:none">
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginEmail">Email address *</label>
+            <input id="loginEmail" type="email" required placeholder="Registered email" />
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password *</label>
+            <input id="loginPassword" type="password" required placeholder="Your password" />
+          </div>
+          <button class="primary" type="submit">Login</button>
+        </form>
+        <p class="switch">New to AnnaSetu? <a onclick="showMode('register')">Create an account</a></p>
+        <div class="guest-box">
+          <strong>Just visiting?</strong>
+          <p>Continue as a guest to explore the demo without creating an account.</p>
+          <button class="guest-btn" type="button" onclick="guestAccess()">Continue as Guest</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>AnnaSetu • Smart Food Surplus Sharing &amp; Kitchen Waste-to-Compost Platform</footer>
+</div>
+
+<!-- ================= PAGE 2: DASHBOARD (shown after login) ================= -->
+<div id="appPage">
+  <header>
+    <div>
+      <h1>🌱 AnnaSetu</h1>
+      <p>Save Food • Share Hope • Reduce Waste</p>
+    </div>
+    <div class="userbox">
+      <div class="who">
+        <strong id="userName"></strong><br>
+        <span id="userRole"></span> <span id="userBadge" class="badge"></span>
+      </div>
+      <button class="logout-btn" type="button" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="pendingBar" class="pending-bar hidden">
+      ⏳ Your account is <strong>pending admin verification</strong>. Posting and accepting food are locked until approval.
+      <br><button class="btn" type="button" onclick="demoApprove()">Demo: Approve my account</button>
+    </div>
+
+    <h2>Impact Dashboard</h2>
+    <div class="dashboard">
+      <div class="stat"><h2 id="meals">0</h2>Meals Shared</div>
+      <div class="stat"><h2 id="food">0 kg</h2>Food Saved</div>
+      <div class="stat"><h2 id="orders">0</h2>Available Donations</div>
+    </div>
+
+    <!-- Donor only -->
+    <div class="panel" id="postPanel">
+      <h2>🍲 Provider: Post Surplus Food</h2>
+      <div id="postLocked" class="locked hidden">Posting food is available only for verified donor accounts.</div>
+      <form id="foodForm">
+        <label>Hotel / Mess Name</label>
+        <input id="provider" placeholder="Enter provider name" required>
+        <label>Food Name</label>
+        <input id="foodName" placeholder="Example: Rice and curry" required>
+        <label>Quantity (kg)</label>
+        <input id="quantity" type="number" min="0.1" step="0.1" placeholder="Enter quantity" required>
+        <label>Food cooked time</label>
+        <input id="cooked" type="time" required>
+        <label>Pickup Location</label>
+        <input id="location" placeholder="Enter location" required>
+        <label>Food collection deadline</label>
+        <input id="deadline" type="datetime-local" required>
+        <label>
+          <input type="checkbox" id="safe" required style="width:auto">
+          I confirm this is fresh, edible food suitable for donation.
+        </label>
+        <button class="btn" type="submit">Post Food</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>🤝 Available Food for NGOs</h2>
+      <div id="foodList"></div>
+    </div>
+
+    <div class="panel">
+      <h2>📦 Donation Tracking</h2>
+      <div id="tracking"></div>
+    </div>
+
+    <!-- Donor only -->
+    <div class="panel" id="compostPanel">
+      <h2>♻️ Kitchen Waste to Compost</h2>
+      <p>Non-edible kitchen scraps can be collected separately and sent to a composting unit.</p>
+      <input id="waste" type="number" min="0.1" step="0.1" placeholder="Enter kitchen waste in kg">
+      <button class="btn" onclick="recordWaste()">Record Waste</button>
+      <p id="wasteResult"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+// DEMO ONLY: accounts are stored in this browser's localStorage.
+// Do not use this front-end storage approach for real users or real passwords.
+const $ = (id) => document.getElementById(id);
+let selectedRole = "donor";
+let currentUser = null;
+
+/* ---------- storage helpers ---------- */
+const getAccounts = () => JSON.parse(localStorage.getItem("annasetu_demo_accounts") || "[]");
+const saveAccounts = (a) => localStorage.setItem("annasetu_demo_accounts", JSON.stringify(a));
+let donations = JSON.parse(localStorage.getItem("annaDonations") || "[]");
+let compost = Number(localStorage.getItem("annaCompost") || 0);
+function save() {
+  localStorage.setItem("annaDonations", JSON.stringify(donations));
+  localStorage.setItem("annaCompost", compost);
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+/* ---------- auth page ---------- */
+function showMessage(text, type) { const b = $("message"); b.textContent = text; b.className = "message " + type; }
+function clearMessage() { $("message").textContent = ""; $("message").className = "message"; }
+
+function showMode(mode) {
+  clearMessage();
+  $("registerView").style.display = mode === "register" ? "block" : "none";
+  $("loginView").style.display = mode === "login" ? "block" : "none";
+  $("formTitle").textContent = mode === "register" ? "Create your account" : "Welcome back";
+  $("formSubtitle").textContent = mode === "register"
+    ? "Join AnnaSetu as a food donor, receiver, or guest."
+    : "Login using your registered email and password.";
+  $("navRegister").classList.toggle("active", mode === "register");
+  $("navLogin").classList.toggle("active", mode === "login");
+}
+
+function selectRole(role) {
+  selectedRole = role;
+  document.querySelectorAll(".role").forEach(btn => btn.classList.toggle("active", btn.dataset.role === role));
+  const isGuest = role === "guest", isReceiver = role === "receiver";
+  $("nameLabel").textContent = isGuest ? "Your name *" : "Organisation / Contact name *";
+  $("orgTypeField").style.display = isGuest ? "none" : "block";
+  $("regNumberField").style.display = isReceiver ? "block" : "none";
+  $("addressField").style.display = isGuest ? "none" : "block";
+  $("orgType").innerHTML = isReceiver
+    ? '<option value="">Select type</option><option>NGO</option><option>Orphanage</option><option>Old-age home</option><option>Community organisation</option><option>Other</option>'
+    : '<option value="">Select type</option><option>Hotel</option><option>Restaurant</option><option>Hostel mess</option><option>Canteen</option><option>Caterer / Function hall</option><option>Other food provider</option>';
+  $("orgType").required = !isGuest;
+  $("regAddress").required = !isGuest;
+  $("roleNotice").textContent = isGuest
+    ? "Guest access is for exploring the demo. Guests cannot post food or accept donation requests."
+    : isReceiver
+      ? "Receiver accounts remain pending until admin checks the organisation details. Only verified receivers can accept food requests."
+      : "Donor accounts are subject to admin verification before posting food donations.";
+}
+
+$("registerForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  clearMessage();
+  const name = $("regName").value.trim();
+  const email = $("regEmail").value.trim().toLowerCase();
+  const phone = $("regPhone").value.trim();
+  const password = $("regPassword").value;
+  const orgType = $("orgType").value;
+  const address = $("regAddress").value.trim();
+
+  if (selectedRole !== "guest" && (!orgType || !address)) {
+    showMessage("Please complete the organisation type and address fields.", "error");
+    return;
+  }
+  const accounts = getAccounts();
+  if (accounts.some(a => a.email === email)) {
+    showMessage("An account with this email already exists. Please login.", "error");
+    return;
+  }
+  const account = {
+    name, email, phone, password, role: selectedRole,
+    orgType: selectedRole === "guest" ? "Guest" : orgType,
+    address: selectedRole === "guest" ? "" : address,
+    registrationNumber: $("regNumber").value.trim(),
+    status: selectedRole === "guest" ? "guest" : "pending"
+  };
+  accounts.push(account);
+  saveAccounts(accounts);
+
+  if (selectedRole === "guest") {
+    openDashboard(account);
+  } else {
+    $("registerForm").reset();
+    showMode("login");
+    showMessage("Registration successful! Your account is PENDING ADMIN VERIFICATION. Please login to continue.", "success");
+  }
+});
+
+$("loginForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  clearMessage();
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+  const account = getAccounts().find(a => a.email === email && a.password === password);
+  if (!account) {
+    showMessage("Invalid email or password. If this is your first visit, please register first.", "error");
+    return;
+  }
+  openDashboard(account);
+});
+
+function guestAccess() {
+  openDashboard({ name: "Guest", email: "", role: "guest", status: "guest", orgType: "Guest" });
+}
+
+/* ---------- session: login -> dashboard ---------- */
+function openDashboard(account) {
+  currentUser = account;
+  sessionStorage.setItem("annasetu_session", account.role === "guest" && !account.email ? "__guest__" : account.email);
+  $("authPage").style.display = "none";
+  $("appPage").style.display = "block";
+  window.scrollTo(0, 0);
+  setupDashboard();
+}
+
+function logout() {
+  currentUser = null;
+  sessionStorage.removeItem("annasetu_session");
+  $("appPage").style.display = "none";
+  $("authPage").style.display = "block";
+  $("loginForm").reset();
+  showMode("login");
+}
+
+function isVerified() { return currentUser && currentUser.status === "verified"; }
+
+function demoApprove() {
+  // Simulates the admin approving the account (for demo/presentation).
+  const accounts = getAccounts();
+  const acc = accounts.find(a => a.email === currentUser.email);
+  if (acc) { acc.status = "verified"; saveAccounts(accounts); currentUser = acc; }
+  setupDashboard();
+}
+
+function setupDashboard() {
+  const roleNames = { donor: "Food Donor", receiver: "Food Receiver", guest: "Guest" };
+  const role = currentUser.role;
+  $("userName").textContent = currentUser.name;
+  $("userRole").textContent = roleNames[role] || "User";
+  const badge = $("userBadge");
+  badge.textContent = (currentUser.status || "guest").toUpperCase();
+  badge.className = "badge" + (isVerified() ? " verified" : "");
+
+  $("pendingBar").classList.toggle("hidden", !(role !== "guest" && !isVerified()));
+
+  // Role-based sections
+  $("postPanel").classList.toggle("hidden", role !== "donor");
+  $("compostPanel").classList.toggle("hidden", role !== "donor");
+  const canPost = role === "donor" && isVerified();
+  $("postLocked").classList.toggle("hidden", canPost);
+  $("foodForm").classList.toggle("hidden", !canPost);
+  if (canPost) $("provider").value = currentUser.name;
+
+  render();
+}
+
+/* ---------- donor: post food ---------- */
+$("foodForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  if (!(currentUser && currentUser.role === "donor" && isVerified())) {
+    alert("Only verified donors can post food."); return;
+  }
+  const deadline = new Date($("deadline").value);
+  if (deadline <= new Date()) { alert("Please choose a future collection deadline."); return; }
+
+  donations.push({
+    id: Date.now(),
+    provider: $("provider").value,
+    donorEmail: currentUser.email,
+    name: $("foodName").value,
+    quantity: Number($("quantity").value),
+    cooked: $("cooked").value,
+    location: $("location").value,
+    deadline: deadline.toISOString(),
+    status: "Available",
+    receiver: ""
+  });
+  save();
+  this.reset();
+  $("provider").value = currentUser.name;
+  render();
+  alert("Food successfully posted!");
+});
+
+/* ---------- receiver: accept food ---------- */
+function acceptFood(id) {
+  if (!(currentUser && currentUser.role === "receiver" && isVerified())) {
+    alert("Only verified receivers can accept food."); return;
+  }
+  const item = donations.find(x => x.id === id);
+  if (!item || item.status !== "Available") return;
+  if (new Date(item.deadline) <= new Date()) {
+    item.status = "Expired"; save(); render();
+    alert("This food listing has expired."); return;
+  }
+  item.receiver = currentUser.name;
+  item.receiverEmail = currentUser.email;
+  item.status = "Accepted";
+  save(); render();
+  alert("Donation accepted successfully!");
+}
+
+function updateStatus(id) {
+  const item = donations.find(x => x.id === id);
+  if (!item) return;
+  if (item.status === "Accepted") item.status = "Picked up";
+  else if (item.status === "Picked up") item.status = "Completed";
+  save(); render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!currentUser) return;
+  donations.forEach(item => {
+    if (item.status === "Available" && new Date(item.deadline) <= new Date()) item.status = "Expired";
+  });
+
+  const available = donations.filter(x => x.status === "Available");
+  const completed = donations.filter(x => x.status === "Completed");
+  const meals = completed.reduce((s, x) => s + Math.round(x.quantity * 4), 0);
+  const kg = completed.reduce((s, x) => s + x.quantity, 0);
+
+  $("meals").textContent = meals;
+  $("food").textContent = kg + " kg";
+  $("orders").textContent = available.length;
+
+  const role = currentUser.role;
+  const canAccept = role === "receiver" && isVerified();
+
+  $("foodList").innerHTML = available.length ? available.map(x => `
+    <div class="food-card">
+      <h3>${escapeHTML(x.name)}</h3>
+      <p>Provider: ${escapeHTML(x.provider)}</p>
+      <p>Quantity: ${x.quantity} kg</p>
+      <p>Location: ${escapeHTML(x.location)}</p>
+      <p>Cooked at: ${escapeHTML(x.cooked)}</p>
+      <p>Deadline: ${new Date(x.deadline).toLocaleString()}</p>
+      <p class="status">Status: ${x.status}</p>
+      ${canAccept ? `<button class="btn" onclick="acceptFood(${x.id})">Accept Food</button>` : ""}
+    </div>`).join("") : "<p>No food donations available.</p>";
+
+  // Donors see their own donations; receivers see ones they accepted; guests see all (view only)
+  let mine = donations;
+  if (role === "donor") mine = donations.filter(x => x.donorEmail === currentUser.email);
+  if (role === "receiver") mine = donations.filter(x => x.receiverEmail === currentUser.email);
+
+  $("tracking").innerHTML = mine.length ? mine.map(x => {
+    const canUpdate = isVerified() && (
+      (role === "receiver" && x.status === "Accepted") ||
+      (role === "donor" && x.status === "Picked up"));
+    return `
+    <div class="food-card">
+      <b>${escapeHTML(x.name)}</b>
+      <p>Provider: ${escapeHTML(x.provider)}</p>
+      <p>Receiver: ${escapeHTML(x.receiver || "Not accepted")}</p>
+      <p class="status">Status: ${x.status}</p>
+      ${canUpdate ? `<button class="btn" onclick="updateStatus(${x.id})">
+        ${x.status === "Accepted" ? "Mark Picked Up" : "Mark Completed"}</button>` : ""}
+    </div>`;
+  }).join("") : "<p>No donation records yet.</p>";
+
+  save();
+}
+
+/* ---------- compost ---------- */
+function recordWaste() {
+  if (!(currentUser && currentUser.role === "donor" && isVerified())) {
+    alert("Only verified donors can record kitchen waste."); return;
+  }
+  const amount = Number($("waste").value);
+  if (!Number.isFinite(amount) || amount <= 0) { alert("Enter a valid waste quantity."); return; }
+  compost += amount;
+  save();
+  $("wasteResult").textContent = amount + " kg kitchen waste recorded. Total: " + compost + " kg";
+  $("waste").value = "";
+}
+
+/* ---------- start ---------- */
+selectRole("donor");
+(function restoreSession() {
+  const s = sessionStorage.getItem("annasetu_session");
+  if (!s) return;
+  if (s === "__guest__") { guestAccess(); return; }
+  const acc = getAccounts().find(a => a.email === s);
+  if (acc) openDashboard(acc);
+})();
+</script>
+</body>
+</html>
